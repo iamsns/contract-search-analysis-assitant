@@ -5,6 +5,7 @@ class DocumentStatus(str, Enum):
     UPLOADED = "UPLOADED"
     PENDING = "PENDING"
     PROCESSING = "PROCESSING"
+    READY = "READY"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
 

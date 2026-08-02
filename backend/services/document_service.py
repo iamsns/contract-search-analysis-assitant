@@ -1,14 +1,13 @@
-from pathlib import Path
-from datetime import datetime
+from uuid import UUID
 
-from fastapi import UploadFile
+from fastapi import UploadFile, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.config import settings
 from backend.models.document import Document
-from backend.schemas.document import DocumentResponse
+from backend.schemas.document import DocumentResponse, DocumentStatusResponse
 from backend.repositories.document_repository import DocumentRepository
-# from backend.services.background_indexer import BackgroundIndexer
+from backend.ingestion.ingestion_service import IngestionService
 from backend.services.storage_service import StorageService
 from backend.validators.file_validator import FileValidator
 from backend.models.enums import FileType
@@ -32,17 +31,18 @@ class DocumentService:
         repository: DocumentRepository,
         storage_service: StorageService,
         file_validator: FileValidator,
-        # background_indexer: BackgroundIndexer,
+        ingestion_service: IngestionService,
     ):
         self.db = db
         self.repository = repository
         self.storage_service = storage_service
         self.file_validator = file_validator
-        # self.background_indexer = background_indexer
+        self.ingestion_service = ingestion_service
 
     async def upload_document(
         self,
         file: UploadFile,
+        background_tasks: BackgroundTasks
     ) -> DocumentResponse:
 
         saved_file = None
@@ -81,6 +81,8 @@ class DocumentService:
 
             # 7. Start indexing
             # await self.background_indexer.start(document.id)
+            background_tasks.add_task(self.ingestion_service.ingest, document)
+            # await self.ingestion_service.ingest(document)
 
             return DocumentResponse.model_validate(document)
 
@@ -93,4 +95,12 @@ class DocumentService:
                     saved_file.path
                 )
 
+            raise
+        
+    async def get_status(self, document_id: str) -> DocumentStatusResponse:
+        try:
+            result =  await self.repository.get_status(document_id)
+
+            return DocumentStatusResponse.model_validate(result)
+        except Exception:
             raise

@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class DocumentResponse(BaseModel):
-    id: UUID
+    id: UUID | str
     filename: str
     original_filename: str
     status: str
@@ -15,5 +15,7 @@ class DocumentResponse(BaseModel):
 
 
 class DocumentStatusResponse(BaseModel):
-    id: UUID
+    id: UUID | str
     status: str
+    
+    model_config = ConfigDict(from_attributes=True)

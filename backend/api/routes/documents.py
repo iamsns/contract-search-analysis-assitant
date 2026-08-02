@@ -1,7 +1,7 @@
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, UploadFile, File, status
+from fastapi import APIRouter, UploadFile, File, status, BackgroundTasks
 
 from backend.schemas.document import DocumentResponse, DocumentStatusResponse
 from backend.api.dependencies import DocumentServiceDep
@@ -24,9 +24,10 @@ router = APIRouter(
 )
 async def upload_document(
     file: UploadFile,
+    background_tasks: BackgroundTasks,
     document_service: DocumentServiceDep,
 ):
-    return await document_service.upload_document(file)
+    return await document_service.upload_document(file, background_tasks=background_tasks)
 
 
 @router.get(
@@ -39,7 +40,7 @@ async def upload_document(
     ),
 )
 async def get_document_status(
-    document_id: UUID,
+    document_id: str,
     document_service: DocumentServiceDep,
 ):
     return await document_service.get_status(document_id)
@@ -55,7 +56,7 @@ async def get_document_status(
     ),
 )
 async def delete_document(
-    document_id: UUID,
+    document_id: str,
     document_service: DocumentServiceDep,
 ):
     await document_service.delete_document(document_id)

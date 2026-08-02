@@ -24,7 +24,6 @@ class StorageService:
         Files are stored as:
             <document_id>.pdf
         """
-        print(self.upload_dir)
 
         document_id = uuid4()
 

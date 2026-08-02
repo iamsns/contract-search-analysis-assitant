@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from backend.api.routes.router import router
 from backend.core.database import engine, Base
 from backend.models.document import Document
+from backend.models.document_chunk import DocumentChunk
 from backend.core.exception_handlers import register_exception_handlers
 
 
